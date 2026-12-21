@@ -1,9 +1,9 @@
-// TalkNote v0.1：畫面與操作（hash 路由，單一頁面）
+// TalkNote：畫面與操作（hash 路由，單一頁面）
 (function () {
   const $app = document.getElementById('app');
   const V = window.TALKNOTE_VERSION, BUILD = window.TALKNOTE_BUILD;
   const S = window.Store;
-  const state = { view: 'time', query: '', src: 'live', file: null, unlocked: sessionStorage.getItem('tn.unlocked') === '1' };
+  const state = { view: 'time', query: '', src: 'live', file: null, unlocked: sessionStorage.getItem('tn.unlocked') === '1', loginMode: 'face', lock: { face: false, pass: false }, busy: false };
 
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
@@ -53,12 +53,24 @@
           <button data-act="device" data-v="phone" class="${dev === 'phone' ? 'on' : ''}"><span>手機模式</span><small>低調錄音</small></button>
           <button data-act="device" data-v="laptop" class="${dev === 'laptop' ? 'on' : ''}"><span>筆電模式</span><small>可用直譯</small></button>
         </div>
+        ${state.loginMode === 'pass' ? passForm() : `
         <button class="faceid" data-act="unlock" aria-label="使用 Face ID 登入">${ICON.face}</button>
-        <p style="margin:0;font-size:15px;font-weight:500">以 Face ID 登入</p>
-        <button class="link-btn" data-act="unlock" style="font-size:13px">改用密碼登入</button>
+        <p style="margin:0;font-size:15px;font-weight:500">${state.lock.face ? '以 Face ID 登入' : '設定並使用 Face ID'}</p>
+        <button class="link-btn" data-act="passmode" style="font-size:13px">改用密碼登入</button>`}
       </div>
-      <p class="version">資料加密儲存・音檔摘要後自動刪除<br>TalkNote ${V}</p>
+      <p class="version">資料加密存在這台裝置・音檔轉譯後立即刪除<br>TalkNote ${V}</p>
     </section>`;
+  }
+
+  function passForm() {
+    const first = !state.lock.pass;
+    return `<form class="passform" data-form="pass" style="display:flex;flex-direction:column;gap:10px;margin-top:20px">
+      <p style="margin:0;font-size:15px;font-weight:500">${first ? '設定 App 密碼（至少 6 碼）' : '輸入 App 密碼'}</p>
+      <input type="password" id="pass1" class="passin" inputmode="numeric" autocomplete="${first ? 'new-password' : 'current-password'}" placeholder="密碼" aria-label="密碼">
+      ${first ? '<input type="password" id="pass2" class="passin" inputmode="numeric" autocomplete="new-password" placeholder="再輸入一次" aria-label="再輸入一次密碼">' : ''}
+      <button class="btn" type="submit">${first ? '設定並進入' : '進入'}</button>
+      ${window.Lock.faceIdSupported() ? '<button class="link-btn" type="button" data-act="facemode" style="font-size:13px">改用 Face ID</button>' : ''}
+    </form>`;
   }
 
   // ---------- 第一層：設定 ----------
@@ -87,14 +99,22 @@
       <p class="label">資料與隱私</p>
       <div class="card">
         <div class="row"><span>音檔</span><span class="val">轉譯後立即刪除</span></div>
-        <div class="row"><span>資料儲存</span><span class="val">本機＋NAS（v0.2 起）</span></div>
-        <div class="row"><span>Email 範本</span><span class="val">待辦追蹤</span></div>
+        <div class="row"><span>資料儲存</span><span class="val">這台裝置・加密</span></div>
+        <div class="row"><span>備份</span><span class="val">會議頁「複製到 OneNote」</span></div>
       </div>
-      <p class="label">管理者</p>
+      <p class="label">App 鎖</p>
       <div class="card">
-        <div class="row"><span>Face ID / Passkey</span><span class="val">v0.2 起</span></div>
+        <div class="row"><span>Face ID</span>${window.Lock.faceIdSupported()
+          ? `<button class="btn sm" data-act="faceset">${state.lock.face ? '重新設定' : '啟用'}</button>`
+          : '<span class="val">這台裝置不支援</span>'}</div>
+        <div class="row"><span>App 密碼</span><button class="btn sm" data-act="passset">${state.lock.pass ? '變更' : '設定'}</button></div>
+        <div class="row"><span>立即上鎖</span><button class="btn sm" data-act="lock">上鎖</button></div>
+      </div>
+      <p class="label">其他</p>
+      <div class="card">
         <div class="row"><span>重設示範資料</span><button class="btn sm" data-act="reset">重設</button></div>
       </div>
+      <p class="para muted" style="font-size:12px;padding:0 4px">資料只存在這台裝置。清除瀏覽器資料或刪除 App 會一併刪除，重要會議請複製到 OneNote 備份。</p>
       <p class="version" style="margin-top:12px">TalkNote ${V}・build ${BUILD}</p>
     </section>`;
   }
@@ -225,6 +245,9 @@
         <p class="para">${st.device === 'phone' ? '手機模式：散會後產生逐字稿。需要即時逐字稿時請用筆電模式。' : '筆電模式：可開啟直譯，即時顯示逐字稿。'}</p>
         <button class="btn sm" data-act="soon" style="align-self:flex-start">會後標註講者</button></div>
       <div class="card pad"><h2 class="sec-title">F・公司與人物提示</h2>${hints}</div>
+      <div class="card pad"><div class="sec-head"><h2 class="sec-title">G・產業分析（GIS 觀點）</h2><span class="badge">AI 整理</span></div>
+        <p class="para">${esc(m.industry) || '<span class="muted">會後由 AI 依討論內容整理</span>'}</p></div>
+      <div class="btn-row"><button class="btn ghost" data-act="onenote">複製到 OneNote</button><button class="btn ghost" data-act="share">分享</button></div>
       <div class="btn-row"><button class="btn ghost" data-act="email">產生 Email</button><button class="btn" data-act="soon">結束並分析</button></div>
     </section>`;
   }
@@ -251,19 +274,90 @@
     return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
+  // ---------- 匯出（OneNote）----------
+  function exportMeeting(m) {
+    const L = (arr) => (arr || []).filter(Boolean);
+    const todosOpen = L(m.todos);
+    const sections = [
+      ['基本資訊', [`日期：${fmt(m.date)}`, `地點：${m.place}・${m.city}`, `公司：${m.company}`,
+        `客戶：${L(m.people).join('、') || '—'}`, `GIS：${L(m.gis).join('、') || '—'}`]],
+      ['會議目標', [m.goal || '—']],
+      ['客戶需求與待辦', todosOpen.length ? todosOpen.map((t) => `${t.done ? '☑' : '☐'} ${t.text}（負責：${t.owner}，期限：${t.due}）`) : ['—']],
+      ['觀察與回饋', [m.feedback || '—']],
+      ['客戶喜好', [L(m.prefs).join('、') || '—']],
+      ['公司與人物', L(m.hints).length ? m.hints.map((h) => `${h.name}：${h.note}`) : ['—']],
+      ['產業分析（GIS 觀點）', [m.industry || '—']]
+    ];
+    const text = `${m.title}\n\n` + sections.map(([h, items]) => `【${h}】\n` + items.map((x) => `・${x}`).join('\n')).join('\n\n') + `\n\n— TalkNote ${V}`;
+    const html = `<h1>${esc(m.title)}</h1>` + sections.map(([h, items]) =>
+      `<h2>${esc(h)}</h2><ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`).join('') + `<p style="color:#888">TalkNote ${esc(V)}</p>`;
+    return { text, html };
+  }
+  async function copyToOneNote(m) {
+    const { text, html } = exportMeeting(m);
+    try {
+      if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+        await navigator.clipboard.write([new ClipboardItem({
+          'text/html': new Blob([html], { type: 'text/html' }),
+          'text/plain': new Blob([text], { type: 'text/plain' })
+        })]);
+      } else {
+        await navigator.clipboard.writeText(text);
+      }
+      toast('已複製，打開 OneNote 貼上即可');
+    } catch (e) {
+      toast('複製失敗，請改用「分享」');
+    }
+  }
+  async function shareMeeting(m) {
+    const { text } = exportMeeting(m);
+    if (navigator.share) {
+      try { await navigator.share({ title: m.title, text }); } catch (e) { /* 使用者取消 */ }
+    } else { copyToOneNote(m); }
+  }
+
+  // ---------- App 鎖 ----------
+  function unlockNow() { state.unlocked = true; sessionStorage.setItem('tn.unlocked', '1'); go('#/'); render(); }
+  async function faceUnlock() {
+    if (!window.Lock.faceIdSupported()) { toast('這台裝置不支援 Face ID，請改用密碼'); state.loginMode = 'pass'; render(); return; }
+    try {
+      if (state.lock.face) { if (await window.Lock.verifyFaceId()) unlockNow(); }
+      else { await window.Lock.enrollFaceId(); state.lock.face = true; toast('Face ID 已啟用'); unlockNow(); }
+    } catch (e) {
+      toast('Face ID 未完成，可改用密碼');
+    }
+  }
+  async function submitPass() {
+    const p1 = (document.getElementById('pass1') || {}).value || '';
+    const p2El = document.getElementById('pass2');
+    if (!state.lock.pass) {
+      if (p1.length < 6) { toast('密碼至少 6 碼'); return; }
+      if (p1 !== p2El.value) { toast('兩次輸入不一致'); return; }
+      await window.Lock.setPass(p1); state.lock.pass = true; toast('App 密碼已設定'); unlockNow();
+    } else if (await window.Lock.checkPass(p1)) unlockNow();
+    else toast('密碼不正確');
+  }
+
   // ---------- 操作 ----------
   $app.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]');
     if (!el) return;
     const act = el.dataset.act, v = el.dataset.v;
     if (act === 'device') { S.setSetting('device', v); render(); }
-    else if (act === 'unlock') { state.unlocked = true; sessionStorage.setItem('tn.unlocked', '1'); go('#/'); render(); }
+    else if (act === 'unlock') faceUnlock();
+    else if (act === 'passmode') { state.loginMode = 'pass'; render(); }
+    else if (act === 'facemode') { state.loginMode = 'face'; render(); }
+    else if (act === 'faceset') { window.Lock.enrollFaceId().then(() => { state.lock.face = true; toast('Face ID 已設定'); render(); }).catch(() => toast('Face ID 未完成')); }
+    else if (act === 'passset') { state.lock.pass = false; state.unlocked = false; sessionStorage.removeItem('tn.unlocked'); state.loginMode = 'pass'; render(); }
+    else if (act === 'lock') { state.unlocked = false; sessionStorage.removeItem('tn.unlocked'); state.loginMode = 'face'; render(); }
+    else if (act === 'onenote') { const m = currentMeeting(); if (m) copyToOneNote(m); }
+    else if (act === 'share') { const m = currentMeeting(); if (m) shareMeeting(m); }
     else if (act === 'settings') go('#/settings');
     else if (act === 'home') { state.query = ''; state.view = 'time'; if (location.hash === '#/' || location.hash === '') render(); else go('#/'); }
     else if (act === 'back') history.length > 1 ? history.back() : go('#/');
     else if (act === 'theme') { S.setSetting('theme', v); render(); }
     else if (act === 'hints') { S.setSetting('hints', !S.settings().hints); render(); }
-    else if (act === 'reset') { S.reset(); toast('已重設示範資料'); }
+    else if (act === 'reset') { S.reset().then(() => toast('已重設示範資料')); }
     else if (act === 'viewby') { state.view = v; render(); }
     else if (act === 'open') go('#/meeting/' + el.dataset.id);
     else if (act === 'brief') go('#/new/' + el.dataset.id);
@@ -316,6 +410,13 @@
     go('#/meeting/' + m.id);
   }
 
+  $app.addEventListener('submit', (e) => {
+    if (e.target.dataset.form === 'pass') { e.preventDefault(); submitPass(); }
+  });
+
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-  render();
+  $app.innerHTML = '<section class="screen"><p class="muted" style="margin:auto">載入中…</p></section>';
+  Promise.all([S.init(), window.Lock.hasFaceId(), window.Lock.hasPass()])
+    .then(([, face, pass]) => { state.lock = { face, pass }; if (!face && pass) state.loginMode = 'pass'; render(); })
+    .catch((e) => { $app.innerHTML = `<section class="screen"><p>無法開啟本機資料：${esc(e.message)}</p></section>`; });
 })();
