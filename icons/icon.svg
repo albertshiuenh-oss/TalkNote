@@ -4,6 +4,6 @@
     <path d="M1 1h22v15H7l-6 6z"/>
     <path d="M6 6.5h12M6 11h7"/>
   </g>
-  <rect x="166" y="380" width="180" height="70" rx="20" fill="#D1B06A"/>
-  <text x="256" y="430" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-weight="700" font-size="48" fill="#0A0E18">v0.1</text>
+  <rect x="141" y="380" width="230" height="70" rx="20" fill="#D1B06A"/>
+  <text x="256" y="430" text-anchor="middle" font-family="Noto Sans CJK TC, sans-serif" font-weight="700" font-size="48" fill="#0A0E18">v0.1.1</text>
 </svg>

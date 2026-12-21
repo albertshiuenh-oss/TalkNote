@@ -70,6 +70,11 @@ h1.small { font-size: 22px; }
 .chip.tint { background: var(--tint); color: var(--ac-soft); }
 .chip.add { background: transparent; border: 1px dashed var(--dash); color: var(--mu); cursor: pointer; }
 
+/* 左上角標誌列 */
+.brandbar { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+.brand { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 6px 8px 6px 0; cursor: pointer; color: var(--tx); font-size: 17px; font-weight: 700; letter-spacing: .01em; }
+.brand-ic { width: 30px; height: 30px; border-radius: 8px; background: var(--tint); display: flex; align-items: center; justify-content: center; }
+
 /* 登入 */
 .login { justify-content: space-between; align-items: center; text-align: center; padding-top: calc(env(safe-area-inset-top) + 80px); }
 .logo { width: 72px; height: 72px; border-radius: 18px; background: var(--tint); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }

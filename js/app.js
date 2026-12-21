@@ -21,6 +21,7 @@
   const go = (h) => { location.hash = h; };
 
   const ICON = {
+    logoSm: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>',
     logo: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>',
     face: '<svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v4h-1"/><path d="M9 16c1.6 1.2 4.4 1.2 6 0"/></svg>',
     gear: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
@@ -30,6 +31,12 @@
     music: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
     cam: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'
   };
+
+  // 左上角 TalkNote 標誌：每個內頁都有，點了回到會議首頁
+  function brand(right) {
+    return `<div class="brandbar"><button class="brand" data-act="home" aria-label="回到首頁">
+      <span class="brand-ic">${ICON.logoSm}</span><span>TalkNote</span></button>${right || ''}</div>`;
+  }
 
   // ---------- 第一層：登入 ----------
   function viewLogin() {
@@ -66,7 +73,7 @@
       <span class="sw">${t.sw.map((c) => `<span style="background:${c}"></span>`).join('')}</span>
       <b>${t.name}</b><small>${st.theme === t.id ? '使用中' : ''}</small></button>`).join('');
     return `<section class="screen">
-      <div class="topbar"><button class="link-btn" data-act="back">‹ 會議</button></div>
+      ${brand()}
       <h1>設定</h1>
       <p class="label">外觀・配色</p>
       <div class="card themes" role="radiogroup" aria-label="配色">${themes}</div>
@@ -126,7 +133,8 @@
       .map(([v, t]) => `<button data-act="viewby" data-v="${v}" class="${state.view === v ? 'on' : ''}">${t}</button>`).join('');
 
     return `<section class="screen">
-      <div class="topbar"><h1>會議</h1><button class="icon-btn" data-act="settings" aria-label="設定">${ICON.gear}</button></div>
+      ${brand(`<button class="icon-btn" data-act="settings" aria-label="設定">${ICON.gear}</button>`)}
+      <h1>會議</h1>
       <label class="search">${ICON.search}<input type="search" id="q" placeholder="搜尋客戶、公司、產品、人員" value="${esc(state.query)}"></label>
       <div class="seg tabs" style="--n:4" role="group" aria-label="檢視方式">${tabs}</div>
       ${upcoming ? `<p class="label">即將到來</p>
@@ -156,7 +164,8 @@
     const isImport = state.src === 'import';
     const b = prefill && prefill.brief;
     return `<section class="screen">
-      <div class="topbar"><button class="link-btn" data-act="back">取消</button><span class="title">新增會議</span><span style="width:44px"></span></div>
+      ${brand(`<button class="link-btn" data-act="back">取消</button>`)}
+      <h1 class="small">新增會議</h1>
       <div class="card">
         <label class="row"><span>日期時間</span><input type="datetime-local" id="f-date" value="${prefill ? prefill.date : nowLocal()}" style="color:var(--ac)"></label>
         <label class="row"><span>地點</span><input id="f-place" placeholder="輸入或用 GPS 帶入" value="${prefill ? esc(prefill.place) : ''}"></label>
@@ -189,7 +198,7 @@
     const hints = (m.hints || []).map((h) => `<div class="hint"><span style="font-size:14px;font-weight:600">${esc(h.name)}</span><small>${esc(h.note)}</small></div>`).join('') || '<p class="para muted">討論中提到的公司與人物會出現在這裡</p>';
     const rec = m.status === 'upcoming' ? `${st.device === 'phone' ? '手機模式' : '筆電模式'}・待開始` : (m.status === 'busy' ? '分析中' : '摘要完成');
     return `<section class="screen">
-      <div class="topbar"><button class="link-btn" data-act="back">‹ 會議</button><span class="status"><i></i>${rec}</span></div>
+      ${brand(`<span class="status"><i></i>${rec}</span>`)}
       <h1 class="small">${esc(m.title)}</h1>
       <div class="card pad"><h2 class="sec-title">A・日期與地點</h2>
         <div class="kv"><span>日期</span><span>${fmt(m.date)}</span></div>
@@ -250,6 +259,7 @@
     if (act === 'device') { S.setSetting('device', v); render(); }
     else if (act === 'unlock') { state.unlocked = true; sessionStorage.setItem('tn.unlocked', '1'); go('#/'); render(); }
     else if (act === 'settings') go('#/settings');
+    else if (act === 'home') { state.query = ''; state.view = 'time'; if (location.hash === '#/' || location.hash === '') render(); else go('#/'); }
     else if (act === 'back') history.length > 1 ? history.back() : go('#/');
     else if (act === 'theme') { S.setSetting('theme', v); render(); }
     else if (act === 'hints') { S.setSetting('hints', !S.settings().hints); render(); }
