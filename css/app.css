@@ -86,6 +86,8 @@ h1.small { font-size: 22px; }
 .seg.tabs button.on { background: var(--ac); color: var(--ac-tx); font-weight: 600; }
 .faceid { width: 112px; height: 112px; border-radius: 56px; border: 1.5px solid var(--ac); background: var(--sf); display: flex; align-items: center; justify-content: center; cursor: pointer; margin: 20px auto 8px; }
 
+.passin { height: 48px; border-radius: 10px; border: 1px solid var(--line); background: var(--sf); padding: 0 14px; font-size: 16px; text-align: center; letter-spacing: .2em; }
+
 /* 列表 */
 .search { display: flex; align-items: center; gap: 8px; background: var(--sf); border-radius: 10px; padding: 0 12px; height: 40px; }
 .search input { border: 0; outline: 0; background: transparent; flex: 1; }
