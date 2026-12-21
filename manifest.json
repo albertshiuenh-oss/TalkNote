@@ -1,0 +1,16 @@
+{
+  "name": "TalkNote v0.1",
+  "short_name": "TalkNote v0.1",
+  "description": "商務餐會與會議的錄音摘要",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0A0E18",
+  "theme_color": "#0A0E18",
+  "lang": "zh-Hant",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
