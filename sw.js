@@ -1,5 +1,5 @@
 // 離線快取：版本號改變時自動換新快取
-const CACHE = 'talknote-v0.1';
+const CACHE = 'talknote-v0.1.1';
 const FILES = [
   './', 'index.html', 'manifest.json', 'css/app.css',
   'js/version.js', 'js/data.js', 'js/app.js',

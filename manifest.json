@@ -1,6 +1,6 @@
 {
-  "name": "TalkNote v0.1",
-  "short_name": "TalkNote v0.1",
+  "name": "TalkNote v0.1.1",
+  "short_name": "TalkNote v0.1.1",
   "description": "商務餐會與會議的錄音摘要",
   "start_url": "./",
   "scope": "./",
